@@ -1,0 +1,11 @@
+Interesse do usuário: vagas de PRIMEIRO EMPREGO, ESTÁGIO e JOVEM APRENDIZ (qualquer área).
+
+"direta": vagas que se anunciam como estágio, jovem aprendiz, trainee, primeiro emprego ou
+"sem experiência", em qualquer área.
+
+"adjacente": vagas de nível auxiliar/júnior que dizem aceitar candidatos sem experiência ou com
+treinamento oferecido pela empresa, mas sem usar os termos acima.
+
+"nenhuma": vagas que exigem experiência comprovada ou nível pleno/sênior.
+
+Use "categoria" para a área da vaga (ex.: "administrativo", "vendas", "tecnologia").

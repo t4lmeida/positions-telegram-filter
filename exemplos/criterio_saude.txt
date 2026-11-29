@@ -1,0 +1,15 @@
+Interesse do usuário: vagas da área da SAÚDE.
+
+"direta": enfermagem (enfermeiro, técnico e auxiliar de enfermagem), medicina, fisioterapia,
+odontologia, farmácia, nutrição, psicologia clínica, laboratório e análises clínicas, radiologia,
+cuidador de idosos com formação ou curso na área, agente de saúde.
+
+"adjacente": funções administrativas ou de apoio dentro de clínicas, hospitais e laboratórios
+(recepcionista de clínica, auxiliar administrativo hospitalar, faturamento de convênios, atendente
+de farmácia, maqueiro).
+
+"nenhuma": as demais. Na dúvida entre "adjacente" e "nenhuma" por a vaga ser em ambiente de saúde,
+use "adjacente".
+
+Não considere saúde: "técnico em segurança do trabalho" e vagas de vendas ou administração sem
+vínculo com serviços de saúde.

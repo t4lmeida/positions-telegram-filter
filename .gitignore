@@ -1,0 +1,22 @@
+# Segredos: NUNCA suba estes arquivos
+.env
+*.session
+*.session-journal
+
+# Dados gerados pelo programa
+vagas_enviadas.json
+cache_classificacao.json
+estatisticas_diarias.json
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

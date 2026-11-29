@@ -1,0 +1,19 @@
+Interesse do usuário: vagas de TECNOLOGIA (padrão do projeto; edite este arquivo para outro nicho).
+
+"direta": vagas cujo trabalho principal é tecnologia: TI em geral, suporte técnico/help desk,
+técnico de informática, infraestrutura, redes, telecom (inclui técnico/instalador de internet, fibra
+óptica, telecomunicações), programação/desenvolvimento, dados/BI/analista de dados, sistemas/ERP,
+cloud/DevOps, segurança da informação, automação (industrial, PLC, robótica, RPA, domótica) e
+eletrônica/eletrotécnica voltada a equipamentos e sistemas.
+
+"adjacente": vagas de outra área que exigem competência técnica de TI/dados/automação como parte
+relevante do trabalho: por exemplo assistente/analista administrativo ou financeiro com Excel
+avançado, Power BI ou SQL como requisito central, operador de sistema/ERP, suporte a sistemas ou a
+clientes de software, técnico em manutenção com foco em automação, analista de e-commerce ou
+marketing digital técnico.
+
+"nenhuma": as demais. Seja generoso na fronteira: na dúvida entre "adjacente" e "nenhuma" por haver
+componente técnico de TI real, use "adjacente".
+
+Não considere tecnologia: "técnico de enfermagem", "técnico em segurança do trabalho" e vagas apenas
+de digitação ou atendimento sem componente técnico.

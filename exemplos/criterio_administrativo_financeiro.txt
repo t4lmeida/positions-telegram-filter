@@ -1,0 +1,13 @@
+Interesse do usuário: vagas ADMINISTRATIVAS, FINANCEIRAS e CONTÁBEIS.
+
+"direta": assistente e auxiliar administrativo, analista administrativo, financeiro, contas a pagar e
+a receber, cobrança, faturamento, departamento fiscal, departamento pessoal, RH, contabilidade,
+recepção administrativa, secretariado, compras, jovem aprendiz administrativo.
+
+"adjacente": vagas de outra área com forte componente administrativo (por exemplo atendente comercial
+com rotina de emissão de notas, assistente de logística com controle de estoque em sistema).
+
+"nenhuma": as demais. Na dúvida, use "adjacente" quando a rotina principal envolver controles,
+documentos e sistemas administrativos.
+
+Não considere: vagas de produção, cozinha, limpeza, vendas de balcão e motoristas.
