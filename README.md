@@ -1,4 +1,4 @@
-# vagas-telegram-filter
+# positions-telegram-filter
 
 🇬🇧 English · 🇧🇷 [Leia em português](README.pt-BR.md)
 
