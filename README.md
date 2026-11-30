@@ -37,8 +37,8 @@ Job group (source)                                                   Your chat /
 ## Installation
 
 ```bash
-git clone https://github.com/t4lmeida/vagas-telegram-filter.git
-cd vagas-telegram-filter
+git clone https://github.com/t4lmeida/positions-telegram-filter.git
+cd positions-telegram-filter
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate    |    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -66,7 +66,7 @@ Run this once (on the first run Telegram asks for your phone number and a login 
 python listar\_grupos.py
 ```
 
-Copy the ID of the **source** group (where the jobs come from) into `TG\_GRUPO\_VAGAS`.
+Copy the ID of the **source** group (where the jobs come from) into `TG\_GRUPO\_positions`.
 
 ### 3\. Destination group (optional)
 
@@ -85,7 +85,7 @@ The default is `gemini-3.5-flash-lite`, but **model names and limits change over
 |Variable|Required|Description|
 |-|-|-|
 |`TG\_API\_ID`, `TG\_API\_HASH`|yes|Telegram API credentials|
-|`TG\_GRUPO\_VAGAS`|yes|Source group ID|
+|`TG\_GRUPO\_positions`|yes|Source group ID|
 |`BOT\_TOKEN`|yes|Bot token|
 |`MEU\_CHAT\_ID`|yes|Your personal chat (receives a copy of the jobs and all alerts)|
 |`GEMINI\_API\_KEY`|yes|Gemini key|
@@ -162,8 +162,8 @@ After=network-online.target
 
 \[Service]
 User=YOUR\_USER
-WorkingDirectory=/path/to/vagas-telegram-filter
-ExecStart=/path/to/vagas-telegram-filter/.venv/bin/python listener.py
+WorkingDirectory=/path/to/positions-telegram-filter
+ExecStart=/path/to/positions-telegram-filter/.venv/bin/python listener.py
 Restart=always
 RestartSec=10
 
@@ -172,8 +172,8 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl enable --now vagas
-journalctl -u vagas -f      # follow the log
+sudo systemctl enable --now positions
+journalctl -u positions -f      # follow the log
 ```
 
 Notes:
@@ -184,7 +184,7 @@ Notes:
 
 ## Job database
 
-Every classified job, **from any area** (not just your niche), is saved to a SQLite database (`vagas.db`, inside `DATA\_DIR`). This gives you your own dataset for queries and research: job-market snapshots by area, city, salary, contract type, and so on.
+Every classified job, **from any area** (not just your niche), is saved to a SQLite database (`positions.db`, inside `DATA\_DIR`). This gives you your own dataset for queries and research: job-market snapshots by area, city, salary, contract type, and so on.
 
 **What is stored:** job title, company, area (fixed list: technology, healthcare, sales, administrative/finance, industry/production...), sub-area, city/state, work mode, contract type, seniority, education level, monthly salary range, benefits, type of application channel, a summary, and the relevance to your criteria.
 
@@ -192,15 +192,15 @@ Every classified job, **from any area** (not just your niche), is saved to a SQL
 
 ```bash
 python banco.py resumo                                       # overview of the database
-python banco.py exportar vagas.csv                           # everything to CSV (opens in Excel)
+python banco.py exportar positions.csv                           # everything to CSV (opens in Excel)
 python banco.py exportar ti.csv --area tecnologia --desde 2026-11-01
-sqlite3 vagas.db "SELECT cidade, count(\*) FROM vagas GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+sqlite3 positions.db "SELECT cidade, count(\*) FROM positions GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
 ```
 
 * The **listener** and the **retroactive scan** write to the database automatically. Reclassifying a job updates its record without duplicating it.
 * **Historical load:** `python retroativo.py --periodo mes --so-banco` classifies the period and writes it to the database **without sending anything** (respecting your Gemini quota).
 * Each record stores the model and prompt version used, so you can tell later how it was classified.
-* **Back up** `vagas.db` regularly (copy the file while the service is stopped, or use the `.backup` command of `sqlite3`).
+* **Back up** `positions.db` regularly (copy the file while the service is stopped, or use the `.backup` command of `sqlite3`).
 
 > \*\*Before sharing or publishing the database:\*\* the data comes from third parties' posts. Even without contact details, ask the source group's admin for permission before releasing the dataset, and consider your local privacy law (this is not legal advice). `banco.py exportar` already omits the posts' internal identifiers.
 
@@ -246,7 +246,7 @@ exemplos/            ready-made criteria for other niches
 .env.example         configuration template
 ```
 
-Files generated at runtime (ignored by Git): `vagas\_enviadas.json`, `cache\_classificacao.json`, `estatisticas\_diarias.json`, `vagas.db` and `\*.session`.
+Files generated at runtime (ignored by Git): `positions\_enviadas.json`, `cache\_classificacao.json`, `estatisticas\_diarias.json`, `positions.db` and `\*.session`.
 
 ## Contributing
 
