@@ -7,6 +7,9 @@
 vagas_enviadas.json
 cache_classificacao.json
 estatisticas_diarias.json
+vagas.db
+vagas.db-wal
+vagas.db-shm
 *.log
 
 # Python

@@ -29,6 +29,7 @@ from urllib import request
 
 from telethon import events
 
+import banco
 import core
 
 RPM = int(os.environ.get("RPM", "12"))
@@ -222,6 +223,10 @@ async def processar(msgs: list) -> None:
         diretas=len(relevantes) - adjacentes,
         adjacentes=adjacentes,
     )
+    try:  # guarda TODAS as vagas (de qualquer área) no banco; falha no banco nunca derruba o listener
+        banco.salvar_vagas(p, h, resultados)
+    except Exception as exc:
+        print(f"[ERRO BANCO] id={p['id']}: {exc}")
     resumo = "; ".join(f"{r.get('cargo')} [{r.get('relevancia')}]" for r in resultados) or "-"
     print(f"[MSG] id={p['id']} -> {resumo}")
     if not relevantes:
@@ -233,6 +238,10 @@ async def processar(msgs: list) -> None:
             await asyncio.sleep(1.2)
         historico.add(h)
         core.salvar_historico(historico)
+        try:
+            banco.marcar_enviadas(h, [i for i, r in enumerate(resultados) if core.eh_vaga_relevante(r)])
+        except Exception as exc:
+            print(f"[ERRO BANCO] id={p['id']}: {exc}")
         print(f"[ENVIADO] id={p['id']}: {len(relevantes)} vaga(s) relevante(s)")
     except Exception as exc:
         print(f"[ERRO ENVIO] id={p['id']}: {exc}")

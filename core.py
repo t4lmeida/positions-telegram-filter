@@ -10,7 +10,7 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
-from urllib import parse, request
+from urllib import error, parse, request
 
 from dotenv import load_dotenv
 from google import genai
@@ -69,21 +69,41 @@ Cada objeto tem exatamente estas chaves:
 {
   "is_job": boolean,
   "relevancia": "direta" | "adjacente" | "nenhuma",
+  "area": "administrativo_financeiro" | "comercial_vendas" | "atendimento_varejo" | "industria_producao" | "logistica_transporte" | "construcao_manutencao" | "saude" | "educacao" | "tecnologia" | "alimentacao_hotelaria" | "servicos_gerais_seguranca" | "juridico" | "marketing_comunicacao" | "engenharia" | "agro" | "outros",
   "categoria": string,
   "cargo": string,
+  "empresa": string | null,
   "modalidade": "presencial" | "hibrido" | "remoto" | "nao_informado",
+  "tipo_contrato": "clt" | "pj" | "estagio" | "aprendiz" | "temporario" | "autonomo" | "nao_informado",
+  "senioridade": "estagio" | "operacional" | "junior" | "pleno" | "senior" | "gestao" | "nao_informado",
+  "escolaridade": "fundamental" | "medio" | "tecnico" | "superior" | "nao_informado",
   "local": string,
+  "cidade": string | null,
+  "uf": string | null,
+  "salario_min": number | null,
+  "salario_max": number | null,
+  "beneficios": string | null,
+  "canal_candidatura": "email" | "whatsapp" | "link" | "presencial" | "outro" | "nao_informado",
   "resumo": string,
   "imagem": integer | null
 }
 Regras gerais:
 - "imagem" é o número da imagem em que ESSA vaga aparece; use null se a vaga vier só no texto.
+- "area" é a área real da vaga, escolhida UMA vez na lista acima, independentemente do critério do usuário
+  ("tecnologia" só para vagas de TI de fato). "categoria" é a subárea em 1 a 3 palavras (ex.: "redes", "caixa").
 - "relevancia" mede o quanto a vaga se encaixa no CRITÉRIO DO USUÁRIO descrito mais abaixo.
-- "categoria" é a subárea da vaga em 1 a 3 palavras (ex.: "redes", "suporte", "dados").
+- "empresa": nome da empresa contratante, só se aparecer na postagem; null se não aparecer ou for sigilosa.
+- "cidade" e "uf" (sigla de 2 letras) quando informados; "local" é o texto livre do local.
+- "salario_min" e "salario_max": valores MENSAIS em reais, apenas números (sem R$). Faixa -> mínimo e máximo;
+  valor único -> os dois iguais; "a combinar", só comissão ou valor por hora/dia -> null.
+- "beneficios": resumo curto dos benefícios citados (ex.: "vale-transporte, plano de saúde") ou null.
+- PRIVACIDADE: nunca escreva telefones, e-mails, links de contato nem nomes de pessoas (recrutadores) em
+  nenhum campo, inclusive em "resumo". Em "canal_candidatura" indique só o TIPO de canal.
+- "resumo": 1 a 2 frases objetivas com as atividades e os requisitos principais.
 - Avalie cada vaga individualmente: numa lista com vagas de áreas diferentes, só a vaga que
   se encaixa no critério recebe "relevancia" diferente de "nenhuma".
 - Se a postagem não tiver nenhuma vaga (aviso, conversa, artigo), responda com um array de um
-  único objeto com "is_job": false e "relevancia": "nenhuma".
+  único objeto com "is_job": false e "relevancia": "nenhuma" (demais chaves null ou "nao_informado").
 
 CRITÉRIO DO USUÁRIO:
 {criterio}
@@ -252,9 +272,27 @@ def montar_mensagem(dados: dict, texto_original: str, msg_id: int, data: datetim
 
 def _post(metodo: str, corpo: bytes, content_type: str) -> None:
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/{metodo}"
-    req = request.Request(url, data=corpo, method="POST", headers={"Content-Type": content_type})
-    with request.urlopen(req, timeout=30) as resp:
-        resp.read()
+    for tentativa in range(4):
+        req = request.Request(url, data=corpo, method="POST", headers={"Content-Type": content_type})
+        try:
+            with request.urlopen(req, timeout=30) as resp:
+                resp.read()
+            return
+        except error.HTTPError as exc:
+            # o Telegram explica o motivo no corpo da resposta (ex.: "chat not found")
+            bruto = exc.read().decode("utf-8", "replace")[:300]
+            descricao, espera = bruto, 5
+            try:
+                dados = json.loads(bruto)
+                descricao = dados.get("description", bruto)
+                espera = int(dados.get("parameters", {}).get("retry_after", espera))
+            except Exception:
+                pass
+            if exc.code == 429 and tentativa < 3:
+                # limite de mensagens por minuto (grupos aceitam ~20/min): espera e tenta de novo
+                time.sleep(min(espera, 60) + 1)
+                continue
+            raise RuntimeError(f"Telegram HTTP {exc.code}: {descricao}") from exc
 
 
 def enviar_texto(texto: str, chat_id: str | None = None) -> None:

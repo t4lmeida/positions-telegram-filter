@@ -11,12 +11,14 @@ Uso:
     python retroativo.py --dias 3
     python retroativo.py --periodo semana --dry-run          # só imprime, não envia
     python retroativo.py --periodo mes --ignorar-historico   # reenvia mesmo as já enviadas
+    python retroativo.py --periodo mes --so-banco            # só alimenta o banco (vagas.db), sem enviar
 """
 import argparse
 import asyncio
 import time
 from datetime import datetime, timedelta
 
+import banco
 import core
 
 
@@ -94,7 +96,10 @@ async def main(args) -> None:
     print(f"[DESTINOS] {', '.join(destinos)}")
     print(f"[PERÍODO] desde {inicio.strftime('%d/%m/%Y %H:%M')} até agora")
 
-    historico = set() if args.ignorar_historico else core.carregar_historico()
+    # sempre carrega o histórico para não perdê-lo ao salvar; --ignorar-historico só desliga o filtro
+    historico = core.carregar_historico()
+    pular = set() if (args.ignorar_historico or args.so_banco) else historico
+    nao_enviar = args.dry_run or args.so_banco
     hashes_sessao: set[str] = set()
 
     await core.client.start()
@@ -111,7 +116,7 @@ async def main(args) -> None:
         if not p["imagens"] and len(p["texto"].strip()) < 25:
             continue
         h = core.calcular_hash(p["texto"], p["imagens"])
-        if h in hashes_sessao or h in historico:
+        if h in hashes_sessao or h in pular:
             continue
         hashes_sessao.add(h)
         candidatas.append((h, p))
@@ -158,12 +163,16 @@ async def main(args) -> None:
             continue
 
         analisadas += 1
+        try:  # guarda TODAS as vagas (de qualquer área) no banco
+            banco.salvar_vagas(p, h, saida)
+        except Exception as exc:
+            print(f"[ERRO BANCO] postagem {p['id']}: {exc}")
         relevantes = [r for r in saida if core.eh_vaga_relevante(r)]
         if not relevantes:
             continue
         vagas_relevantes += len(relevantes)
 
-        if args.dry_run:
+        if nao_enviar:
             print(
                 f"[RELEVANTE] id={p['id']}: "
                 + "; ".join(f"{r.get('cargo')} [{r.get('relevancia')}]" for r in relevantes)
@@ -176,6 +185,10 @@ async def main(args) -> None:
                 await asyncio.sleep(1.2)  # respeita o limite do bot
             historico.add(h)
             core.salvar_historico(historico)  # salva a cada envio: se cair, não reenvia
+            try:
+                banco.marcar_enviadas(h, [i for i, r in enumerate(saida) if core.eh_vaga_relevante(r)])
+            except Exception as exc:
+                print(f"[ERRO BANCO] postagem {p['id']}: {exc}")
         except Exception as exc:
             erros += 1
             print(f"[ERRO ENVIO BOT] postagem {p['id']}: {exc}")
@@ -185,7 +198,7 @@ async def main(args) -> None:
         f"{analisadas} postagens analisadas, {vagas_relevantes} vagas relevantes, {erros} erros."
     )
     print(f"\n[FIM] {resumo} Tempo total: {time.time() - t0:.0f}s")
-    if not args.dry_run:
+    if not nao_enviar:
         await asyncio.to_thread(core.enviar_texto, "✅ " + resumo)  # só para o seu chat
 
 
@@ -203,5 +216,7 @@ if __name__ == "__main__":
                         help="máximo de chamadas por minuto (padrão 12; ajuste ao limite da sua conta)")
     parser.add_argument("--destino", choices=["ambos", "eu", "grupo"], default="ambos",
                         help="onde enviar: seu chat, o grupo (GRUPO_DESTINO_ID) ou ambos (padrão)")
+    parser.add_argument("--so-banco", action="store_true",
+                        help="carga histórica: classifica e grava no banco, ignorando o histórico, SEM enviar nada")
     parser.add_argument("--sem-cache", action="store_true", help="ignora o cache e reclassifica tudo")
     asyncio.run(main(parser.parse_args()))
