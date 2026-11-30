@@ -1,4 +1,4 @@
-# vagas-telegram-filter
+# position-telegram-filter
 
 🇬🇧 [Read in English](README.md) · 🇧🇷 Português
 
@@ -35,8 +35,8 @@ Grupo de vagas (origem)                                         Seu chat / seu g
 ## Instalação
 
 ```bash
-git clone https://github.com/t4lmeida/vagas-telegram-filter.git
-cd vagas-telegram-filter
+git clone https://github.com/t4lmeida/positions-telegram-filter.git
+cd position-telegram-filter
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate    |    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -160,8 +160,8 @@ After=network-online.target
 
 \[Service]
 User=SEU\_USUARIO
-WorkingDirectory=/caminho/vagas-telegram-filter
-ExecStart=/caminho/vagas-telegram-filter/.venv/bin/python listener.py
+WorkingDirectory=/caminho/position-telegram-filter
+ExecStart=/caminho/position-telegram-filter/.venv/bin/python listener.py
 Restart=always
 RestartSec=10
 
