@@ -164,8 +164,9 @@ async def heartbeat_loop() -> None:
 async def montar_postagem(msgs: list) -> dict:
     p = {"id": min(m.id for m in msgs), "data": msgs[0].date, "texto": "", "imagens": []}
     for m in msgs:
-        if m.raw_text and m.raw_text.strip():
-            p["texto"] = (p["texto"] + "\n" + m.raw_text).strip()
+        t = core.texto_da_mensagem(m)  # texto + prévia do link
+        if t:
+            p["texto"] = (p["texto"] + "\n" + t).strip()
         if len(p["imagens"]) < core.MAX_IMAGENS_POR_POSTAGEM:
             img = await core.baixar_imagem(m)
             if img:
@@ -227,7 +228,11 @@ async def processar(msgs: list) -> None:
         banco.salvar_vagas(p, h, resultados)
     except Exception as exc:
         print(f"[ERRO BANCO] id={p['id']}: {exc}")
-    resumo = "; ".join(f"{r.get('cargo')} [{r.get('relevancia')}]" for r in resultados) or "-"
+    resumo = "; ".join(
+        f"{r.get('cargo')} [{r.get('relevancia')}]"
+        + (f" <- {r.get('evidencia')}" if core.eh_vaga_relevante(r) else "")
+        for r in resultados
+    ) or "-"
     print(f"[MSG] id={p['id']} -> {resumo}")
     if not relevantes:
         return
@@ -281,7 +286,8 @@ async def main() -> None:
             await core.client.start()
             print(
                 f"[LISTENER] ativo | destinos: {', '.join(destinos)} | modelo: {core.GEMINI_MODEL} | {RPM} req/min "
-                f"| resumo às {RESUMO_HORA} | heartbeat: {'sim' if HEARTBEAT_URL else 'não'}"
+                f"| resumo às {RESUMO_HORA} | heartbeat: {'sim' if HEARTBEAT_URL else 'não'} "
+                f"| prompt: {core.VERSAO_PROMPT}"
             )
             await core.client.run_until_disconnected()
         except Exception as exc:
